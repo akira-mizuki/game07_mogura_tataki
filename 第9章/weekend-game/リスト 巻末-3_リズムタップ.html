@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リズムタップ</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #1b2238; color: #fff; }
+  #pad { width: 220px; height: 220px; margin: 30px auto; border-radius: 50%; background: #3b4468;
+         cursor: pointer; user-select: none; touch-action: manipulation; transition: background .05s; }
+  #pad.on { background: #ffd54a; }
+  #out { font-size: 20px; min-height: 2em; }
+</style>
+</head>
+<body>
+<h1>リズムタップ</h1>
+<div id="pad"></div>
+<p id="out">円をクリックでスタート。光った瞬間に、タップ！</p>
+<script>
+'use strict';
+const pad = document.getElementById('pad'), out = document.getElementById('out');
+const BEAT = 800, COUNT = 8;                    // 800msごとに、8回光る
+let phase = 'idle', targets = [];               // 状態：idle / playing
+ 
+function start() {
+  phase = 'playing';
+  const t0 = performance.now() + 1500;           // 最初の光は、1.5秒後
+  targets = Array.from({ length: COUNT }, (_, i) => ({ at: t0 + i * BEAT, done: false }));
+  targets.forEach(t => setTimeout(() => {          // 光る予約（setTimeout）
+    pad.classList.add('on'); setTimeout(() => pad.classList.remove('on'), 150);
+  }, t.at - performance.now()));
+  setTimeout(() => { phase = 'idle'; out.textContent += '　終了！ クリックで、もう一度'; }, t0 + COUNT * BEAT - performance.now());
+  out.textContent = 'スタート…';
+}
+ 
+pad.addEventListener('pointerdown', () => {
+  if (phase === 'idle') return start();
+  const now = performance.now();
+  const t = targets.find(t => !t.done && Math.abs(now - t.at) < 400);   // いちばん近い、未判定の光
+  if (!t) return;
+  t.done = true;
+  const d = Math.round(now - t.at);                // 負：早い／正：遅い
+  const judge = Math.abs(d) < 60 ? 'PERFECT' : Math.abs(d) < 150 ? 'GOOD' : 'MISS';
+  out.textContent = `${judge}（${d > 0 ? '+' : ''}${d}ms）`;
+});
+</script>
+</body>
+</html>

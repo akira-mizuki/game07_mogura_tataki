@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10秒ぴったりストップ</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #1b2238; color: #fff; }
+  button { font-size: 24px; font-weight: 800; padding: 18px 40px; border: 0; border-radius: 14px;
+           background: #ffd54a; cursor: pointer; margin-top: 40px; }
+  #out { font-size: 20px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<h1>10秒ぴったりストップ</h1>
+<button id="btn">スタート</button>
+<p id="out">心の中で10秒を数えて、ストップを押そう</p>
+<script>
+'use strict';
+let running = false, t0 = 0;                    // 状態：計測中か、そうでないか
+const btn = document.getElementById('btn'), out = document.getElementById('out');
+ 
+btn.addEventListener('click', () => {
+  if (!running) {                               // スタート：「ヨーイ」の時刻をメモ
+    running = true; t0 = performance.now();
+    btn.textContent = 'ストップ！'; out.textContent = '…数えている…';
+  } else {                                      // ストップ：「ドン」の時刻との差
+    running = false;
+    const sec = (performance.now() - t0) / 1000, diff = Math.abs(sec - 10);
+    out.textContent = `${sec.toFixed(3)}秒　誤差 ${diff.toFixed(3)}秒 ` + (diff < 0.1 ? '🏆 神業！' : diff < 0.5 ? '👍 おしい！' : '🙂 もう一度');
+    btn.textContent = 'もう一度';
+  }
+});
+</script>
+</body>
+</html>
